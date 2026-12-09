@@ -1,3 +1,34 @@
+# VI-SWAP
+
+Play as Vicki/Mandy in GTA VI (PC, Darner / larp) while keeping **Lucia's identity**: her name,
+phone calls and story progression stay hers - only the body model is swapped.
+
+## Order of operations (important)
+
+```
+1. Load the save - the character must still be Lucia (phone and name are hers).
+2. F9 -> target Vicki or Mandy -> 立即应用一次 (a save reload applies the model).
+3. F9 -> 局部换装 > to put on ONE clothing piece (female catalogue, 22 slots).
+   Enter applies, Esc goes back. The footer shows the last result.
+4. Optional: use WorldSmith or Menyoo for other features (weather, vehicles, menu).
+   Do NOT use their model/skin swap: that changes the player identity and the phone
+   becomes Vicky's/Mandy's.
+```
+
+## Known behaviour
+
+- **Lucia phone and story still work** - that is the point of the model swap.
+- **Slow response (about 0.5-1.5 s per piece)**: the game streams the garment handle first;
+  a lower frame rate makes it slower. Command polling is 60 ticks.
+- **The F9 panel takes over the keyboard while it is open**: arrows, Enter/Insert, Home/End,
+  PgUp/PgDn and Esc go to the panel; other keys pass through. Press F9 to hide it.
+- Lucia-exclusive garments may still fail to render on the swapped body (assets are bound
+  to Lucia's model). Generic female clothing works.
+- Male-only items are filtered out; the catalogue ships with the release.
+
+Credits: [docs/CREDITS.md](docs/CREDITS.md). Independent wardrobe notes:
+[docs/INDEPENDENT_WARDROBE.md](docs/INDEPENDENT_WARDROBE.md). Menyoo notes:
+[docs/MENYOO_WORKFLOW.md](docs/MENYOO_WORKFLOW.md).
 ## Independent single-piece wardrobe (F9 > 局部换装)
 
 The F9 panel now has a layered menu with a female-only clothing browser (9,987 game wardrobe
