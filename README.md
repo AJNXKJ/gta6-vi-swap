@@ -17,6 +17,8 @@ No game-file or .rpf changes: a small DLL rewrites the game's hash -> model-id m
 | `启动界面.cmd` / `一键启动(游戏+界面).cmd` | launchers (start overlay and/or game) |
 | `modswap.c`, `overlay.c` | sources |
 
+- **Menyoo DX12** (clothing/hair only): see [docs/MENYOO_WORKFLOW.md](docs/MENYOO_WORKFLOW.md) for the tested model-swap-first order and the known limits.
+
 ## Runtimes
 
 Tested on **Darner** (v2026.12.08.01) and on **larp-based launchers** (DelusionFix v1.5.2 / larp 1.2.1 core). The same DLL loads under larp from its `mods` folders - see [docs/LARP_COMPATIBILITY.md](docs/LARP_COMPATIBILITY.md).
