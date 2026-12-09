@@ -1,43 +1,53 @@
-# VI-SWAP — GTA VI (Xbox 1.0.2.1) runtime appearance swap for Darner
+# VI-SWAP — runtime appearance swap for GTA VI on Darner
 
-Runtime-only character appearance swap for GTA VI on Windows via Darner.  
-No .rpf / game file changes: a small DLL rewrites the game's hash -> model-id map in memory.
+Runtime-only character appearance swap (Lucia -> Mandy / Vicki) for GTA VI on Windows via Darner.
+No game-file or .rpf changes: a small DLL rewrites the game's hash -> model-id map in memory, and an overlay drives it in-game.
 
-## What it does
-- Redirects Lucia's model entry to Mandy or Vicki (the player ped keeps the story identity).
-- Adds the clothing layer: requests the target character's default outfit through the game's own task natives
-  (`REQUEST_OUTFIT_FROM_PED` -> `APPLY_INVENTORY_ITEM_TO_PED`) and re-applies it on a timer so the script re-dress does not undo the swap.
-- Overlay UI (`overlay.exe`): transparent topmost window, no game hooks. F9 to show/hide.
-  PgUp/PgDn select, Home/End change, Enter/Ins run. Low-level keyboard hook swallows its own keys while visible.
-- "Restore Lucia" entry puts the original model id back and turns the loops off.
-
-## Known issues
-- After swapping, Lucia's model may render incorrectly in some scenes / after restoring
-  (streaming LODs of the original model); an optimization pass is planned.
-- Changing target requires one save load (the map is rebuilt on load).
-- Wearing the other character's clothes from the in-game wardrobe breaks the head (cross-model items).
-  Use the outfit list / auto re-dress instead.
+## Requirements
+- **Darner v2026.12.08.01 or newer** (tested).
+- `DARNER_MODS=1` set before launch — the mods folder is opt-in in that Darner build.
+  The bundled `.cmd` launchers set it for you.
+- Mods folder: `%LOCALAPPDATA%\darner\mods` (Darner's home). Put `modswap.dll` there; keep `TEMP` writable for the sandboxed title.
 
 ## Files
-- `modswap.dll` — the Darner mod (C).
-- `overlay.exe` — the overlay UI (C, GDI layered window).
-- `modswap.c`, `overlay.c` — sources.
-- `启动界面.cmd` — start the overlay.  `一键启动(游戏+界面).cmd` — start both.
+| File | What it is |
+|---|---|
+| `modswap.dll` | the mod: model-map redirect + clothing layer + command file |
+| `overlay.exe` | in-game overlay (transparent topmost window, no game hooks) |
+| `启动界面.cmd` / `一键启动(游戏+界面).cmd` | launchers (start overlay and/or game) |
+| `modswap.c`, `overlay.c` | sources |
+
+## What it does
+- Redirects Lucia's model entry to Mandy / Vicki; story identity (name, scripts, phone) is kept.
+- Clothing layer: requests the target character's default outfit through the game's own task natives
+  (`REQUEST_OUTFIT_FROM_PED` -> `APPLY_INVENTORY_ITEM_TO_PED`) and re-applies it on a timer,
+  so the script re-dress does not undo the swap. Mandy default `efe7506b` (kit `8241e9c0`), Vicki default `c9754acf` (kit `eff6b078`).
+  Outfit lists: Mandy 9, Vicki 15.
+- Overlay: F9 show/hide, PgUp/PgDn select, Home/End change, Enter/Ins run. Target switch, loop on/off + interval,
+  outfit picker, restore-Lucia entry. Its keys are swallowed by a low-level keyboard hook while visible.
+
+## Known issues
+- **Lucia's model can render incorrectly in some scenes** after swapping or restoring; a proper fix is planned.
+  Use the restore entry as a safety valve.
+- **Changing the target requires one save load** (the model map is rebuilt on load).
+- **Accessories (bandana / glasses) and the in-game wardrobe cannot be used while swapped**: the clothing layer
+  forces the target's full outfit, which covers the accessory slots. Restore Lucia for those.
+- Wearing the other character's clothes from the wardrobe breaks the head (cross-model items) — use the outfit list instead.
+- New Darner builds may show horizontal stripes in distant ray-traced shadows; that is a Darner rendering issue, not this mod.
 
 ## Build
 ```
 zig cc -target x86_64-windows-gnu -shared -O2 -o modswap.dll modswap.c
-zig cc -target x86_64-windows-gnu -O2 -o overlay.exe overlay.c -luser32 -lgdi32 -lshell32
+zig cc -target x86_64-windows-gnu -O2 -o overlay.exe overlay.c -Wl,--subsystem,windows -luser32 -lgdi32 -lshell32
 ```
-Put `modswap.dll` into `%LOCALAPPDATA%\darner\mods\` (Darner loads every DLL there).
-The mod reads/writes `%LOCALAPPDATA%\darner\modswap.cfg` and `.cmd` (commands from the overlay).
 
 ## Credits
 - Entry-redirect idea: **smokingonthatgeorgebush** ([larp-model-swap](https://github.com/smokingonthatgeorgebush/larp-model-swap)) — many thanks.
-- Native/task/PROTAG_A direction: **nvianin**, and **ZiZc3** (VI-Patch runtime notes).
+- Native/task direction: **nvianin**; runtime notes: **ZiZc3** (VI-Patch).
 - Script-spawn machinery and trainer reference: **worldsmith by worldsmithh** (GPL-3.0-or-later).
+- Outfit/hair data cross-check: VI-Patch community PR #212.
 
 ## License
-GPL-3.0-or-later. The scriptspawn/outfit/task code is ported from worldsmith by worldsmithh (GPL-3.0-or-later).
+GPL-3.0-or-later. Scriptspawn/outfit/task code is ported from worldsmith by worldsmithh (GPL-3.0-or-later).
 
 (AI-assisted development and summary of the test log.)
