@@ -131,3 +131,47 @@ forge9's "3,229,160 decoded bytes" figure does not match the resource streams).
 so a data-file patch of this PSO is not accepted by the runtime as-is. Original archive restored.
 Next possible angles: understand the extra validation (or the 87 moved entries), or patch the parsed
 runtime structure instead.
+
+## 9. Update: collection API path (working pieces) and the kit namespace
+
+We ported WorldSmith's single-item path (worldsmith by worldsmithh, GPL-3.0-or-later) into our DLL and
+verified each stage on the script thread:
+
+```
+REQUEST_COLLECTION                0xF3C87E2F9F2FF6B1
+COPY_PED_OUTFIT_TO_COLLECTION     0xB50C7619AE6B8700   (ped, collection)
+INSERT_COLLECTION_ITEM            0x702229C7017811F7   (collection, kit | variant<<32)
+RELEASE_COLLECTION                0x8D7FC24751107432
+FETCH_COLLECTION (task)           0x7CB2C44217AD78A0
+ADD_INVENTORY_ITEM_TO_PED (task)  0xCB938A84ADA7AA53   (ped, collection, 0, taskToken)
+task token table: COLLECTION_TASK 0xAF22FD63D109E336
+```
+
+The whole chain runs (request -> copy -> insert -> fetch task -> add task -> release) and logs cleanly,
+but `INSERT_COLLECTION_ITEM` refuses the ids we can currently produce:
+
+- outfit kit hashes from the outfit-slot PSO (#54 arrays, e.g. `ace45631`) - refused;
+- wardrobe catalogue preset name hashes (#5 presets, e.g. `6bc61a75`) - refused;
+- inventory item hashes (inventory item def `+0x08`, e.g. `ac3f730f`) - refused.
+
+So the insert wants the **appearance-part kit** ids (the ones the game's `KIT_DEF` at RVA `0x65FB0` knows
+and the ones `garments()` reads out of a composed appearance), which are a separate namespace from
+outfits, wardrobe presets and inventory items.
+
+### Inventory enumeration (works, but not from the script thread)
+
+Porting WorldSmith's `garage::items` works: `ped+0x9C` -> `inv_of(id)` at RVA `0x50AB0D0` -> container
+`+0x10` -> groups (`+0x60` count, `+0x68` array, 400 B per group, 16 slots of 24 B + item ptr); item ptr
+gives hash (`ptr+0x38` -> `+0x08`), parent (`ptr+0x30`) and slot (`ptr+0x40`). We dumped 120 items.
+**Calling `inv_of` from the script thread wedged the script thread** (ticks stop). The game functions
+WorldSmith calls run on its game/main thread via a dedicated dispatcher (`core/src/gamethread.rs`).
+
+### Next steps
+
+1. Port WorldSmith's main-thread dispatcher (a hook on the game's main thread) so `APPEARANCE`
+   (`0x50A16E0`), `KIT_DEF` (`0x65FB0`) and `inv_of` (`0x50AB0D0`) can be called safely.
+2. Read a composed appearance (`APPEARANCE` -> `+0x160` count, chunks at `+0x168`, 40 B items with
+   kit/variant) for a Lucia ped (restore Lucia for one load), collecting the real kit list.
+3. Copy the Vicky/Mandy ped's outfit into a collection, insert those kits, run fetch + add, and keep
+   the body skin layers with WorldSmith's `mend_skin`/`refill` approach (skin layers are kits with the
+   `0xFCEF23E3` body-part tag that the game removes when clothes change).
