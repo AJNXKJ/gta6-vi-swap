@@ -115,3 +115,19 @@ forge9.exe --data-dir <f9data> psin packs.rpf 54 --structs
 Research notes, 2026-12-09. AI-assisted analysis of a test log and game data; no game files are
 distributed here. Thanks to smokingonthatgeorgebush (larp-model-swap), nvianin, ZiZc3 (VI-Patch)
 and the worldsmith project.
+
+
+## 8. Update (later the same day): data-file patch attempt
+
+We patched the extracted entry #54 payload (1,179,648 B): Vicky slot record -> count 0x110,
+pool ref 0x2E000003 (Lucia's slice, 272 outfits), and rebuilt the archive with
+`forge9 repack packs.rpf -p 54=patched.bin -o patched.rpf --verify`.
+
+`--verify` passed: "75959 entries checked, 1/1 intended changes confirmed, 87 moved with identical bytes,
+0 unexpected difference(s)". The extracted payload is complete (18 x 64 KiB streams = 1,179,648 B;
+forge9's "3,229,160 decoded bytes" figure does not match the resource streams).
+
+**Result: the game crashes at startup with the repacked archive** (Breakpad minidump produced),
+so a data-file patch of this PSO is not accepted by the runtime as-is. Original archive restored.
+Next possible angles: understand the extra validation (or the 87 moved entries), or patch the parsed
+runtime structure instead.
