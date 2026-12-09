@@ -1,3 +1,8 @@
+## Independent single-piece wardrobe (F9 > 局部换装)
+
+The F9 panel now has a layered menu with a female-only clothing browser (9,987 game wardrobe
+items in 22 slots). Applying a piece uses the game MetaPed pipeline from our own DLL - Menyoo,
+x3Vice or any other trainer is not required. See [docs/INDEPENDENT_WARDROBE.md](docs/INDEPENDENT_WARDROBE.md).
 # VI-SWAP — runtime appearance swap for GTA VI on Darner
 
 Runtime-only character appearance swap (Lucia -> Mandy / Vicki) for GTA VI on Windows via Darner.
