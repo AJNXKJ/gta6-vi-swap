@@ -57,3 +57,55 @@ them, modswap becomes GPL-3.0-or-later with credit: "Modmee character editor (GP
 with the same credit.
 
 (AI-assisted research notes, 2026-12-10; behaviour read from the public GPL sources.)
+
+## Exact native table and call order (read from the GPL source, no data capture needed)
+
+All of these are in Modmee's `nat::` table (native hashes, argument comments):
+
+```
+PLAYER_PED_ID                     0x6471F11FF69D8A77  () -> Ped
+GET_ENTITY_MODEL                  0x6DEF2C9A2589560C  (Ped) -> u64
+REQUEST_MODEL                     0x9DB903CF05D701C5  (u64)
+HAS_MODEL_LOADED                  0x622A2E49ED7C4747  (u64) -> b
+REQUEST_OUTFIT_COLLECTION         0xF3C87E2F9F2FF6B1  () -> u32
+COPY_PED_OUTFIT_TO_COLLECTION     0xB50C7619AE6B8700  (Ped, u32) -> b
+INSERT_OUTFIT_COLLECTION_ITEM     0x702229C7017811F7  (u32, u64 pair) -> b
+FORCE_APPLY_OUTFIT_FROM_COLL      0x445E49C55E96BD9E  (u32, u64 0, Ped, u32 0) -> b
+FORCE_APPLY_OUTFIT_AND_OV_FROM_COLL 0xE8D8030504D180D3 (u32,0,Ped,0,0,0) -> b
+RELEASE_OUTFIT_COLLECTION         0x8D7FC24751107432  (u32)
+GET_APPEARANCE_OF_OUTFIT_COLLECTION 0xAFA09F8BEEEE7FB7 (u32) -> 2 slots
+HAS_OUTFIT_REQUEST_LOADED         0xFCB8DFE9665755DB  (u64,u64) -> b
+APPLY_INVENTORY_ITEM_TO_PED       0x33E80177B03DA5B6  (Ped,u64,u64,b) -> b
+COPY_APPEARANCE_OF_PED_TO_COLL    0xC4A66B60B1AB2291  (Ped,u32) -> b
+CREATE_PED_OUTFIT_VARIANT         0x84FAC91ED5FE7B56  (14 cells) -> u64 async task
+```
+
+Game internals (RVAs, first bytes verified before use, from Modmee / Z-ROX):
+
+```
+S_PED_OUTFIT_LIST   0x00FB4C70  (u64 model hash) -> list {u32 count @+4, u64 array @+8}, 0x20 per entry
+S_PED_OUTFIT_ID     0x0075E940  (IdOut* out, u32 model_id, u32 outfit)
+S_PED_OUTFIT_LOADED 0x0032AC60  (u32 model_id, const IdOut*, u32) -> u8
+S_MODEL_REQUEST     0x007A0F90  (u16* word, u32* model_id, IdOut*, u32* zero, flags, 1, 1, Zero16*)
+S_ARCHETYPE_FROM_HASH 0x000BF810 (u64 hash, u32* id, 0) -> archetype ptr
+```
+
+Call order Modmee uses for "a look on Lucia":
+
+1. Read the donor model's outfit list (`model_outfits`), pick the default/outfit entry.
+2. `model_outfit_id(model_id, outfit)` -> IdOut; wait `model_outfit_loaded`.
+3. Spawn a hidden copy dressed with that outfit (`CREATE_PED_OUTFIT_VARIANT`) 10 m below,
+   read the copy's appearance items (the same appearance walk our lookdump uses), delete the copy.
+4. Keep only head / hair / eyes / teeth / skin / body items (Z-ROX `zt::HEADS` and category tables;
+   fallback head hash 0xda41b1ae).
+5. Build a collection: `REQUEST_OUTFIT_COLLECTION` -> `COPY_PED_OUTFIT_TO_COLLECTION(player)` ->
+   `INSERT_OUTFIT_COLLECTION_ITEM(c, (variant<<32)|item)` for each kept donor item.
+6. `FORCE_APPLY_OUTFIT_FROM_COLL(c, 0, player, 0)` -> release collection.
+7. Re-apply after the game dresses the ped (hook 0x2778520 / 0xdc3fb0 like our research build),
+   and never touch the model or the def, so phone / missions / shops stay Lucia's.
+
+The helper we already have in modswap: the native call path, the collection path and the
+single-item pipeline; missing parts are (a) the model outfit request (S_PED_OUTFIT_*),
+(b) the hidden-copy spawn/read/delete, (c) item classification by Z-ROX tables.
+
+(AI-assisted notes; sequence read from the GPL-3.0 sources of Modmee and Z-ROX/MIT Kerosene.)
