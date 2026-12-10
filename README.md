@@ -93,10 +93,3 @@ zig cc -target x86_64-windows-gnu -O2 -o overlay.exe overlay.c -Wl,--subsystem,w
 GPL-3.0-or-later. Scriptspawn/outfit/task code is ported from worldsmith by worldsmithh (GPL-3.0-or-later).
 
 (AI-assisted development and summary of the test log.)
-
-
----
-
-**其他工具**
-
-- [Modmee 简体中文补丁（简易汉化 v0.1）](docs/MODMEE_ZH.md)：给 [Modmee Character Editor](https://github.com/Modmee/modmee-character-editor) 的中文界面补丁，安装/构建/署名见文档。
