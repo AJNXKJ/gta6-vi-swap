@@ -2,6 +2,11 @@
 
 我们给 [Modmee Character Editor](https://github.com/Modmee/modmee-character-editor) 做的简体中文界面补丁，不改任何功能，只翻译界面文字。
 
+## 版本
+
+- v0.1.0：界面汉化（标题/页面名/身体滑条/衣柜分类/部分提示）
+- v0.1.1：新增物品名汉化 2929 / 4112 条（保留品牌英文，翻译颜色/款式词，例：247 Big Chug T-Shirt -> 247 Big Chug T恤）
+
 ## 为什么做这个
 
 Modmee 是目前唯一能做到「露西亚保持自己的身份（手机/剧情/衣柜），只换头/皮肤/身体」的 mod。它本身是英文界面，社区里还没有中文化（issue #4 是我们发起的多语言询问）。
@@ -31,10 +36,10 @@ Modmee 是目前唯一能做到「露西亚保持自己的身份（手机/剧情
 
 ## 下载 / 校验
 
-见本仓库 Release：modmee-zh-v0.1.0
+见本仓库 Release：modmee-zh-v0.1.1
 
 - 文件: modmee-zh-v0.1.0.zip
-- sha256: 652e0a0a8dafc2ce2e839b0e30a34aace7be89b3702157cd681aa7fafa221b39
+- sha256: 9465135cdb6e6fc5fec95e05bde97b4eb01b783502565b0960318e5d63a9a0d9
 
 ## 构建（从源码）
 
