@@ -7,6 +7,7 @@
 > 想要玩角色替换/编辑，推荐改用：
 >
 > - **[Modmee](https://github.com/Modmee/modmee-character-editor)** —— 功能完整的角色编辑器（含中文汉化版：见本仓库 Releases）
+> - **[Modmee 中文汉化版（AI 机翻）](https://github.com/AJNXKJ/gta6-vi-swap/releases/tag/modmee-ai-zh-0.31.3)** —— 功能完整，界面简体中文
 > - **[protagonist-swap](https://github.com/Sweet-Victory/protagonist-swap-mod)** —— 完整的角色替换 mod（支持 312 个剧情角色）
 >
 > 本项目代码仅作技术研究保留。
