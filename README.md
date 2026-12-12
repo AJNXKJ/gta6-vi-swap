@@ -1,5 +1,16 @@
 # VI-SWAP
 
+> ## ⚠ 维护者建议：先不要下载本项目
+>
+> 这个 mod 仍在开发/验证中，**不建议现在下载使用**。
+>
+> 想要玩角色替换/编辑，推荐改用：
+>
+> - **[Modmee](https://github.com/Modmee/modmee-character-editor)** —— 功能完整的角色编辑器（含中文汉化版：见本仓库 Releases）
+> - **[protagonist-swap](https://github.com/Sweet-Victory/protagonist-swap-mod)** —— 完整的角色替换 mod（支持 312 个剧情角色）
+>
+> 本项目代码仅作技术研究保留。
+
 Play as Vicki/Mandy in GTA VI (PC, Darner / larp) while keeping **Lucia's identity**: her name,
 phone calls and story progression stay hers - only the body model is swapped.
 
